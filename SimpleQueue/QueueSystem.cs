@@ -8,7 +8,7 @@ class QueueSystem : DES
     private Queue<Customer> queue = new();
     private int num_delays_required;
 
-    private ServerStatus status;
+    private Server server = new();
 
     int num_custs;
     double total_delay_time;
@@ -35,8 +35,6 @@ class QueueSystem : DES
 
     public override void Init()
     {
-        status = ServerStatus.IDLE;
-
         // set eventlist
         events.Add(
             new Event(EventType.Arrival, clock.Now() + arrivalRng.Next())
@@ -50,10 +48,10 @@ class QueueSystem : DES
     void Arrival()
     {
         Customer customer = new Customer(clock.Now());
-        
-        if (status == ServerStatus.IDLE)
+
+        if (server.getStatus() == ServerStatus.IDLE)
         {
-            status = ServerStatus.BUSY;
+            server.setCustomer(customer);
             // overwrite the next departure time
             events.Add(new Event(EventType.Departure, clock.Now() + serviceRng.Next()));
 
@@ -77,11 +75,11 @@ class QueueSystem : DES
     {   
         if (queue.Count == 0)
         {
-            status = ServerStatus.IDLE;
+            // server becoms idle
+            server.setCustomer(null);
         }
         else
         {
-            status = ServerStatus.BUSY;
             // remove from queue to enter service but before that take it arrival time for computing it delay time
             Customer customer = queue.Dequeue();
             double arrival_time = customer.getArrivalTime();
