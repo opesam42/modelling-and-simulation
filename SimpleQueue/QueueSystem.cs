@@ -8,7 +8,8 @@ public enum EventType{Arrival, Departure, None}
 class QueueSystem
 {
     const int Q_LIMIT = 100;
-    private double sim_time;
+    // private double sim_time;
+    private Clock clock = new();
 
     // Queue - this one stores their time of arrival
     private Queue<double> queue = new();
@@ -35,11 +36,10 @@ class QueueSystem
 
     void Initialize()
     {
-        sim_time = 0.0;
         status = ServerStatus.IDLE;
 
         // set eventlist
-        eventList.next_arrival_time = sim_time + interarrivals[arrival_idx];
+        eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
         arrival_idx ++;
 
         // eventList.next_arrival_time = sim_time +    
@@ -70,7 +70,7 @@ class QueueSystem
         }
 
         // update simulation time
-        sim_time = next_event_time;
+        clock.Next(next_event_time);
     }
 
     void Arrival()
@@ -79,7 +79,7 @@ class QueueSystem
         {
             status = ServerStatus.BUSY;
             // overwrite the next departure time
-            eventList.next_departure_time = sim_time + service_times[service_idx];
+            eventList.next_departure_time = clock.Now() + service_times[service_idx];
             service_idx ++;
 
             // this should only be updated when the system move from idle to busy
@@ -88,14 +88,14 @@ class QueueSystem
         }
         else
         {
-            queue.Enqueue(sim_time);
+            queue.Enqueue(clock.Now());
         }
 
         // update event list
         if (arrival_idx < interarrivals.Length)
         // if it is not the last customer
         {
-            eventList.next_arrival_time = sim_time + interarrivals[arrival_idx];
+            eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
             arrival_idx ++;
         }
         else
@@ -118,11 +118,11 @@ class QueueSystem
             status = ServerStatus.BUSY;
             // remove from queue to enter service but before that take it arrival time for computing it delay time
             double arrival_time = queue.Dequeue();
-            double delay_time = sim_time - arrival_time;
+            double delay_time = clock.Now() - arrival_time;
             total_delay_time += delay_time;            
             num_custs ++;
             
-            eventList.next_departure_time = sim_time + service_times[service_idx];
+            eventList.next_departure_time = clock.Now() + service_times[service_idx];
             service_idx ++;
         }      
     }
