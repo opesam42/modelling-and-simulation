@@ -1,3 +1,5 @@
+using System.Net;
+
 public enum ServerStatus{
     BUSY, IDLE
 }
@@ -15,6 +17,9 @@ class QueueSystem : DES
 
     private ExpRNG arrivalRng = new ExpRNG(1.0);
     private ExpRNG serviceRng = new ExpRNG(0.5);
+
+    private double area_num_in_queue;
+    private double area_server_status;
 
     public QueueSystem(int num_delays_required)
     {
@@ -92,10 +97,33 @@ class QueueSystem : DES
             );
         }      
     }
+
+    protected override void UpdateStats()
+    {
+        double dt = clock.Now() - clock.Prev();
+        area_num_in_queue += queue.Count * dt;
+
+        // 1 -> BUSY, 0 -> IDLE
+        int status_int = 0;
+
+        if(server.getStatus() == ServerStatus.BUSY)
+        {
+            status_int = 1;
+        }
+        
+        area_server_status += status_int * dt;
+    }
+
     protected override string GetReport()
     {
         double average_delay_time = total_delay_time/num_custs;
-        return "Average Delay Time is " + average_delay_time;
+        double average_num_in_queue = area_num_in_queue/clock.Now();
+        double server_utilzation = area_server_status/clock.Now();
+
+        return "Average delay in queue:   " + average_delay_time
+         + "\nAverage number in queue:  " + average_num_in_queue
+         + "\nServer utilisation:       " + (server_utilzation * 100) + "%"
+         + "\nSimulation ended at time: " + clock.Now();
     }
 
     protected override bool ShouldStop()

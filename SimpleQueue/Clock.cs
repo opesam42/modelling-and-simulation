@@ -17,4 +17,9 @@ public class Clock
     {
         return now;
     }
+
+    public double Prev()
+    {
+        return prev;
+    }
 }

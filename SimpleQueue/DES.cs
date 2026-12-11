@@ -35,6 +35,7 @@ abstract class DES
         do
         {
             Timing();
+            UpdateStats();
             EventHandler();
         } while(!ShouldStop());
         
@@ -45,6 +46,7 @@ abstract class DES
     public abstract void EventHandler();
     protected abstract bool ShouldStop();
     protected abstract string GetReport();
+    protected abstract void UpdateStats();
 
     
 }
