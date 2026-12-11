@@ -1,13 +1,9 @@
-using EventList = (double next_arrival_time, double next_departure_time);
-
 public enum ServerStatus{
     BUSY, IDLE
 }
-public enum EventType{Arrival, Departure, None}
 
 class QueueSystem
 {
-    const int Q_LIMIT = 100;
     // private double sim_time;
     private Clock clock = new();
 
@@ -15,14 +11,11 @@ class QueueSystem
     private Queue<double> queue = new();
 
     private ServerStatus status;
-    private EventType next_event;   
+    private EventType next_event; 
 
     // private float last_event_time;
-    public EventList eventList =
-    (
-        next_arrival_time: double.PositiveInfinity,
-        next_departure_time: double.PositiveInfinity
-    );
+    private List<Event> events = new();
+
     int num_custs;
     double total_delay_time;
 
@@ -40,11 +33,10 @@ class QueueSystem
         status = ServerStatus.IDLE;
 
         // set eventlist
-        eventList.next_arrival_time = clock.Now() + arrivalRng.Next();
-        // eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
-        // arrival_idx ++;
+        events.Add(
+            new Event(EventType.Arrival, clock.Now() + arrivalRng.Next())
+        );
 
-        // eventList.next_arrival_time = sim_time +    
         num_custs = 0;
         total_delay_time = 0.0;
     }
@@ -52,27 +44,26 @@ class QueueSystem
     void Timing()
     /* Change simulation time and also determine the next event type */
     {
-        double next_event_time;
-        next_event = EventType.None;
-        
-        if (eventList.next_arrival_time <= eventList.next_departure_time)
-        {
-            next_event_time = eventList.next_arrival_time;
-            next_event = EventType.Arrival;
-        }
-        else
-        {
-            next_event_time = eventList.next_departure_time;
-            next_event = EventType.Departure;
-        }
-
-        if (next_event == EventType.None)
+        if (events.Count == 0)
         {
             Environment.Exit(1);
         }
 
+        // choose the next event (the one with the smallesnt time)
+        Event next = events[0];
+        foreach(Event e in events)
+        {
+            if(e.getTime() < next.getTime())
+            {
+                next = e;
+            }
+        }
+
+        events.Remove(next);       
         // update simulation time
-        clock.Next(next_event_time);
+        clock.Next(next.getTime());
+
+        next_event = next.getType();
     }
 
     void Arrival()
@@ -81,7 +72,7 @@ class QueueSystem
         {
             status = ServerStatus.BUSY;
             // overwrite the next departure time
-            eventList.next_departure_time = clock.Now() + serviceRng.Next();
+            events.Add(new Event(EventType.Departure, clock.Now() + serviceRng.Next()));
 
             // this should only be updated when the system move from idle to busy
             total_delay_time += 0.0;
@@ -93,7 +84,9 @@ class QueueSystem
         }
 
         // update event list
-        eventList.next_arrival_time = clock.Now() + arrivalRng.Next();      
+        events.Add(
+            new Event(EventType.Arrival, clock.Now() + arrivalRng.Next())
+        );      
     }
 
     void Depart()
@@ -101,7 +94,6 @@ class QueueSystem
         if (queue.Count == 0)
         {
             status = ServerStatus.IDLE;
-            eventList.next_departure_time = double.PositiveInfinity;
         }
         else
         {
@@ -112,7 +104,9 @@ class QueueSystem
             total_delay_time += delay_time;            
             num_custs ++;
             
-            eventList.next_departure_time = clock.Now() + serviceRng.Next();
+            events.Add(
+                new Event(EventType.Departure, clock.Now() + serviceRng.Next())
+            );
         }      
     }
     void Report()
