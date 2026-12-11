@@ -28,19 +28,21 @@ class QueueSystem
 
     // library variables
     // Fixed input data from Law Section 1.4.2
-    static double[] interarrivals = { 0.4, 1.2, 0.5, 1.7, 0.2, 1.6 };
-    static double[] service_times = { 2.0, 0.7, 0.2, 1.1, 3.7, 0.6 };
+    // static double[] interarrivals = { 0.4, 1.2, 0.5, 1.7, 0.2, 1.6 };
+    // static double[] service_times = { 2.0, 0.7, 0.2, 1.1, 3.7, 0.6 };
+    private ExpRNG arrivalRng = new ExpRNG(1.0);
+    private ExpRNG serviceRng = new ExpRNG(0.5);
 
-    static int arrival_idx = 0;
-    static int service_idx = 0;
+
 
     void Initialize()
     {
         status = ServerStatus.IDLE;
 
         // set eventlist
-        eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
-        arrival_idx ++;
+        eventList.next_arrival_time = clock.Now() + arrivalRng.Next();
+        // eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
+        // arrival_idx ++;
 
         // eventList.next_arrival_time = sim_time +    
         num_custs = 0;
@@ -79,8 +81,7 @@ class QueueSystem
         {
             status = ServerStatus.BUSY;
             // overwrite the next departure time
-            eventList.next_departure_time = clock.Now() + service_times[service_idx];
-            service_idx ++;
+            eventList.next_departure_time = clock.Now() + serviceRng.Next();
 
             // this should only be updated when the system move from idle to busy
             total_delay_time += 0.0;
@@ -92,18 +93,7 @@ class QueueSystem
         }
 
         // update event list
-        if (arrival_idx < interarrivals.Length)
-        // if it is not the last customer
-        {
-            eventList.next_arrival_time = clock.Now() + interarrivals[arrival_idx];
-            arrival_idx ++;
-        }
-        else
-        {
-            eventList.next_arrival_time = double.PositiveInfinity;
-        }
-        
-        
+        eventList.next_arrival_time = clock.Now() + arrivalRng.Next();      
     }
 
     void Depart()
@@ -122,8 +112,7 @@ class QueueSystem
             total_delay_time += delay_time;            
             num_custs ++;
             
-            eventList.next_departure_time = clock.Now() + service_times[service_idx];
-            service_idx ++;
+            eventList.next_departure_time = clock.Now() + serviceRng.Next();
         }      
     }
     void Report()
@@ -132,11 +121,9 @@ class QueueSystem
             Console.WriteLine("Average Delay Time is " + average_delay_time);
         }
     
-    public void RunSimulation()
+    public void RunSimulation(int num_delays_required)
     {      
         Initialize();
-
-        int num_delays_required = interarrivals.Length;
 
         // while (queue.Count() < Q_LIMIT)
         while(num_custs < num_delays_required)
