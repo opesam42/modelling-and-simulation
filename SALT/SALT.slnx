@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="QueueingModel/QueueingModel.csproj" Id="f730ef76-b2e7-4989-a9ac-f8e421c771b4" />
+  <Project Path="SALT/Test.csproj" Id="28ac35b8-d804-49b9-ab22-5fa4a7af7f6a" />
+  <Project Path="SimLib/SimLib.csproj" Id="a8f10e2c-be34-49f3-990d-997353cda773" />
+</Solution>

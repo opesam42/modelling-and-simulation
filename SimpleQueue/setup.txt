@@ -1,0 +1,5 @@
+the system have like properties like 
+    is_busy: bool
+    max_queue -> above this the simulation stops
+    no_of_ppl_on_queue
+
