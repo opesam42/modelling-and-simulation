@@ -2,19 +2,13 @@ public enum ServerStatus{
     BUSY, IDLE
 }
 
-class QueueSystem
+class QueueSystem : DES
 {
-    // private double sim_time;
-    private Clock clock = new();
-
     // Queue - this one stores their time of arrival
     private Queue<double> queue = new();
+    private int num_delays_required;
 
     private ServerStatus status;
-    private EventType next_event; 
-
-    // private float last_event_time;
-    private List<Event> events = new();
 
     int num_custs;
     double total_delay_time;
@@ -26,9 +20,24 @@ class QueueSystem
     private ExpRNG arrivalRng = new ExpRNG(1.0);
     private ExpRNG serviceRng = new ExpRNG(0.5);
 
+    public QueueSystem(int num_delays_required)
+    {
+        this.num_delays_required = num_delays_required;
+    }
 
+    public override void EventHandler()
+    {
+        if(currEvent.getType() == EventType.Arrival)
+        {
+            Arrival();
+        }
+        else
+        {
+            Depart();
+        }
+    }
 
-    void Initialize()
+    public override void Init()
     {
         status = ServerStatus.IDLE;
 
@@ -41,31 +50,7 @@ class QueueSystem
         total_delay_time = 0.0;
     }
 
-    void Timing()
-    /* Change simulation time and also determine the next event type */
-    {
-        if (events.Count == 0)
-        {
-            Environment.Exit(1);
-        }
-
-        // choose the next event (the one with the smallesnt time)
-        Event next = events[0];
-        foreach(Event e in events)
-        {
-            if(e.getTime() < next.getTime())
-            {
-                next = e;
-            }
-        }
-
-        events.Remove(next);       
-        // update simulation time
-        clock.Next(next.getTime());
-
-        next_event = next.getType();
-    }
-
+    
     void Arrival()
     {
         if (status == ServerStatus.IDLE)
@@ -109,35 +94,19 @@ class QueueSystem
             );
         }      
     }
-    void Report()
-        {
-            double average_delay_time = total_delay_time/num_custs;
-            Console.WriteLine("Average Delay Time is " + average_delay_time);
-        }
-    
-    public void RunSimulation(int num_delays_required)
-    {      
-        Initialize();
-
-        // while (queue.Count() < Q_LIMIT)
-        while(num_custs < num_delays_required)
-        {
-            Timing();
-            
-            if (next_event == EventType.Arrival)
-            {
-                Arrival();
-            }
-            else if (next_event == EventType.Departure)
-            {
-                Depart();
-            }
-            else
-            {
-                Environment.Exit(1);
-            }
-        }
-        Report();
+    protected override string GetReport()
+    {
+        double average_delay_time = total_delay_time/num_custs;
+        return "Average Delay Time is " + average_delay_time;
     }
 
+    protected override bool ShouldStop()
+    {
+        if (num_custs >= num_delays_required)
+        {
+            return true;    //stop
+        }
+        return false;   //continue
+    }
+    
 }
