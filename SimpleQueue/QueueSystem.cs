@@ -5,7 +5,7 @@ public enum ServerStatus{
 class QueueSystem : DES
 {
     // Queue - this one stores their time of arrival
-    private Queue<double> queue = new();
+    private Queue<Customer> queue = new();
     private int num_delays_required;
 
     private ServerStatus status;
@@ -13,10 +13,6 @@ class QueueSystem : DES
     int num_custs;
     double total_delay_time;
 
-    // library variables
-    // Fixed input data from Law Section 1.4.2
-    // static double[] interarrivals = { 0.4, 1.2, 0.5, 1.7, 0.2, 1.6 };
-    // static double[] service_times = { 2.0, 0.7, 0.2, 1.1, 3.7, 0.6 };
     private ExpRNG arrivalRng = new ExpRNG(1.0);
     private ExpRNG serviceRng = new ExpRNG(0.5);
 
@@ -53,6 +49,8 @@ class QueueSystem : DES
     
     void Arrival()
     {
+        Customer customer = new Customer(clock.Now());
+        
         if (status == ServerStatus.IDLE)
         {
             status = ServerStatus.BUSY;
@@ -65,7 +63,8 @@ class QueueSystem : DES
         }
         else
         {
-            queue.Enqueue(clock.Now());
+            // add customer to the queue
+            queue.Enqueue(customer);
         }
 
         // update event list
@@ -84,7 +83,8 @@ class QueueSystem : DES
         {
             status = ServerStatus.BUSY;
             // remove from queue to enter service but before that take it arrival time for computing it delay time
-            double arrival_time = queue.Dequeue();
+            Customer customer = queue.Dequeue();
+            double arrival_time = customer.getArrivalTime();
             double delay_time = clock.Now() - arrival_time;
             total_delay_time += delay_time;            
             num_custs ++;
