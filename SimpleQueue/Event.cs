@@ -7,12 +7,13 @@ class Event
     private EventType type;
     private double time;
     private int id;
+    private int? serverId;
 
-    public Event(EventType type, double time)
+    public Event(EventType type, double time, int? serverId=null)
     {
         this.type = type;
         this.time = time;
-        
+        this.serverId = serverId;
         id = nextId++;
     }
     
@@ -29,6 +30,11 @@ class Event
     public int getID()
     {
         return id;
+    }
+
+    public int? getServerId()
+    {
+        return serverId;
     }
 
 
